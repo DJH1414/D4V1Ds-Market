@@ -25,11 +25,11 @@ public class MarketScreen extends Screen {
 
     private static final int ROOT = 0xF7080B08;
     private static final int PANEL = 0xF90A100A;
-    private static final int PANEL_HOVER = 0xFF10250D;
+    private static final int PANEL_HOVER = 0xFF142019;
     private static final int PANEL_SOFT = 0xFF090E0A;
-    private static final int BORDER = 0xFF39E51E;
+    private static final int BORDER = 0xFF263629;
     private static final int GREEN = 0xFF58F52B;
-    private static final int GREEN_SOFT = 0xFF173A0D;
+    private static final int GREEN_SOFT = 0xFF14291A;
     private static final int RED = 0xFFFF5263;
     private static final int RED_SOFT = 0xFF3A2029;
     private static final int WHITE = 0xFFF1F5F8;
@@ -132,15 +132,17 @@ public class MarketScreen extends Screen {
     }
 
     private void rightText(GuiGraphics g, String s, int right, int y, int color) {
-        text(g, s, right - this.font.width(s), y, color);
+        Component value = uiText(s);
+        text(g, s, right - this.font.width(value), y, color);
     }
 
     private void drawCenteredFit(GuiGraphics g, String value, int centerX, int y, int maxWidth, int color) {
-        float scale = Math.min(1.0f, maxWidth / (float) Math.max(1, this.font.width(value)));
+        Component styled = uiText(value);
+        float scale = Math.min(1.0f, maxWidth / (float) Math.max(1, this.font.width(styled)));
         g.pose().pushMatrix();
         g.pose().translate(centerX, y);
         g.pose().scale(scale, scale);
-        g.drawString(this.font, uiText(value), -this.font.width(uiText(value)) / 2, 0, color, true);
+        g.drawString(this.font, styled, -this.font.width(styled) / 2, 0, color, true);
         g.pose().popMatrix();
     }
 
@@ -185,7 +187,7 @@ public class MarketScreen extends Screen {
         int sx = x + 10, sy = y + 78, sw = compactNav ? 40 : 200;
         if (!compactNav) label(g, "WORKSPACE", sx + 10, sy - 10);
         String[] names = {"Portfolio", "Buy / Sell", "History", "Settings"};
-        String[] glyphs = {"▥", "🛒", "◷", "⚙"};
+        String[] glyphs = {"◫", "↔", "◷", "⚙"};
         Tab[] tabs = {Tab.PORTFOLIO, Tab.TRADE, Tab.HISTORY, Tab.SETTINGS};
         for (int i = 0; i < tabs.length; i++) {
             int by = sy + 8 + i * 48;
@@ -234,7 +236,7 @@ public class MarketScreen extends Screen {
         g.pose().pushMatrix();
         g.pose().translate(x + 2, top + 13);
         g.pose().scale(3.0f, 3.0f);
-        g.drawString(this.font, Component.literal(money(data.netWorth())), 0, 0, GREEN, true);
+        g.drawString(this.font, uiText(money(data.netWorth())), 0, 0, GREEN, true);
         g.pose().popMatrix();
         label(g, "TOTAL NET WORTH", x + 4, top + 57);
         g.fill(x, top + 79, x + w, top + 80, 0xFF263323);
