@@ -90,7 +90,8 @@ public class MarketScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-        this.renderBackground(g, mouseX, mouseY, delta);
+        // The custom dashboard draws its own backdrop below. Calling Screen.renderBackground
+        // here triggers Minecraft's frame blur a second time on 1.21.11.
         int w = Math.min(900, this.width - 30);
         int h = Math.min(520, this.height - 30);
         int x = (this.width - w) / 2;
