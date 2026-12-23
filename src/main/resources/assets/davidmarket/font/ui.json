@@ -4,8 +4,8 @@
       "type": "ttf",
       "file": "davidmarket:inter.ttf",
       "shift": [0, 0],
-      "size": 11,
-      "oversample": 2
+      "size": 12,
+      "oversample": 4
     }
   ]
 }
