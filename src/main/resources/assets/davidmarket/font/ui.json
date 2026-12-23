@@ -2,11 +2,8 @@
   "providers": [
     {
       "type": "ttf",
-      "file": "davidmarket:font/inter.ttf",
-      "shift": [
-        0,
-        0
-      ],
+      "file": "davidmarket:inter.ttf",
+      "shift": [0, 0],
       "size": 11,
       "oversample": 2
     }
