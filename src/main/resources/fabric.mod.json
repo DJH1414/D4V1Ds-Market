@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "davidmarket",
+  "version": "${version}",
+  "name": "D4V1D's Market",
+  "description": "A personal spawner portfolio and trading terminal for Minecraft.",
+  "authors": ["D4V1D"],
+  "contact": {
+    "homepage": "https://discord.gg/davids-market"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.david.market.DavidMarketClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
