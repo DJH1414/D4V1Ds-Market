@@ -1,47 +1,51 @@
 # D4V1D's Market — Fabric 1.21.11
 
-A first playable foundation for the D4V1D's Market in-game trading terminal.
+A DonutSMP spawner portfolio and trading terminal for Minecraft Java Edition.
 
 ## Build it on GitHub
 
-1. Create a new GitHub repository.
-2. Upload the **contents** of this ZIP (not the ZIP itself).
-3. Open the repository's **Actions** tab.
-4. Select **Build Fabric Mod** and click **Run workflow**, or push a commit.
-5. Open the completed workflow run and download the `david-market-fabric-1.21.11` artifact.
-6. Inside the downloaded artifact is `david-market-0.1.0.jar`.
+Every push to `main` starts the **Build Fabric Mod** workflow.
+
+1. Open the repository's **Actions** tab.
+2. Open the latest **Build Fabric Mod** run.
+3. Download the `david-market-fabric-1.21.11` artifact.
+4. Put the mod JAR in your `.minecraft/mods` folder.
+
+You can also run the workflow manually with **Run workflow**.
 
 ## Install
 
-- Use Minecraft Java Edition 1.21.11.
-- Install Fabric Loader 0.18.4 or newer and Fabric API 0.141.1+1.21.11.
-- Put the mod JAR in your `.minecraft/mods` folder.
-- In-game, press **Right Shift** to open the dashboard.
+- Minecraft Java Edition 1.21.11.
+- Fabric Loader 0.18.4 or newer.
+- Fabric API 0.141.1+1.21.11.
+- Java 21.
+- Put the downloaded mod JAR in your `.minecraft/mods` folder.
+- Press **Right Shift** in-game to open the market.
 
-## Included in this first prototype
+## Current features
 
-- Dark charcoal UI with lime-green accents.
-- Portfolio page with networth, balance, inventory value, top spawner holding and portfolio percentages.
+- Dark charcoal trading-terminal UI with lime-green accents.
+- Portfolio dashboard with net worth, liquid balance, inventory valuation, top holding, total spawner count, and realized profit.
 - Buy / Sell page with all nine DonutSMP spawner categories.
-- Manual amount and unit-price entry.
-- Transaction history with an X action to undo a recorded trade.
-- Local data persistence in `config/davidmarket-data.json`.
-- Discord invite button; clicking opens the invite URL in your default browser.
-- Sidebar page switching with a short slide transition.
-- Settings page and a GitHub Actions build workflow.
+- Manual amount and unit-price entry, weighted average buy/sell tracking, and inventory validation when selling.
+- Transaction history with trade undo.
+- Automatic local balance tracking for the two DonutSMP payment chat formats:
+  - `<username> paid you $<amount>` — adds to balance.
+  - `you paid <username> $<amount>` — subtracts from balance.
+- Payment history is stored separately from trades, so undoing a trade does not undo a payment.
+- Local persistence in `config/davidmarket-data.json`.
+- Discord invite link and settings page.
 
-## Important prototype limitations
+## Payment detection notes
 
-- This version does **not** automatically detect server payments. Minecraft servers do not expose a universal payment feed to client mods; that needs a supported integration or a carefully designed manual import.
-- The leaderboard is not connected to a shared service.
-- The dashboard currently uses text-based spawner selectors rather than the final custom mob-head artwork.
-- The UI is a first in-game implementation and will need a test pass for spacing, scaling, and any 1.21.11 API adjustments.
-- Trade prices are estimates based on the local transactions you enter. This does not verify inventory or server-side balances.
+Payment detection listens to Minecraft's incoming server/game messages and chat messages. It matches the two exact formats above, records the player, direction, amount, and time, and suppresses duplicate copies briefly in case the same line is delivered through both message channels.
+
+This is client-side message parsing, not a verified server balance connection. It can only record payment messages that your client actually receives and that match the expected text format. Check the result against your DonutSMP balance before relying on it.
 
 ## Data and undo
 
-The mod stores your locally entered transactions in `config/davidmarket-data.json`. The X action removes a trade and recalculates the tracked portfolio from the remaining ledger. Keep a backup of this file if you care about the data.
+The mod stores trade and payment ledgers in `config/davidmarket-data.json`. Undo removes a trade and rebuilds the portfolio from the remaining trade ledger, then reapplies the separate payment ledger. Back up this file if you want to preserve your local history.
 
-## Development
+## Planned later
 
-Minecraft 1.21.11, Fabric Loader 0.18.4, Fabric API 0.141.1+1.21.11, Java 21, Fabric Loom 1.14-SNAPSHOT.
+Shared market statistics, public leaderboards, themes/customization, shared spawner-price updates, and giveaways remain later-phase features. They are not implemented by this build.
