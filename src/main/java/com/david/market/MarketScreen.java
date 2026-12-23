@@ -5,6 +5,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -120,7 +121,7 @@ public class MarketScreen extends Screen {
 
     private Component uiText(String value) {
         return Component.literal(value).withStyle(style -> style.withFont(
-                Identifier.fromNamespaceAndPath(DavidMarketClient.MOD_ID, "ui")));
+                new FontDescription.Resource(Identifier.fromNamespaceAndPath(DavidMarketClient.MOD_ID, "ui"))));
     }
 
     private void label(GuiGraphics g, String s, int x, int y) {
