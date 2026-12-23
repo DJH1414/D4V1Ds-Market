@@ -1,6 +1,7 @@
 package com.david.market;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -125,11 +126,11 @@ public class MarketScreen extends Screen {
         int cw = x + w - 18 - cx;
         int top = y + 76;
         int contentHeight = h - 130;
-        g.pose().pushPose();
+        g.pose().pushMatrix();
         float alpha = Mth.clamp(tabBlend, 0f, 1f);
-        g.pose().translate((1f - alpha) * 18f, 0, 0);
+        g.pose().translate((1f - alpha) * 18f, 0f);
         renderTab(g, cx, top, cw, contentHeight, mouseX, mouseY);
-        g.pose().popPose();
+        g.pose().popMatrix();
 
         text(g, "Know your inventory. Own your market.", x + w / 2 - 112, y + h - 24, MUTED);
         super.render(g, mouseX, mouseY, delta);
@@ -235,7 +236,7 @@ public class MarketScreen extends Screen {
 
     private void renderSettings(GuiGraphics g, int x, int y, int w, int h) {
         text(g, "Settings", x + 20, y + 16, WHITE);
-        text(g, "Open dashboard: RIGHT SHIFT", x + 24, y + 58, WHITE);
+        text(g, "Open dashboard: 6", x + 24, y + 58, WHITE);
         text(g, "Discord invite: discord.gg/davids-market", x + 24, y + 88, WHITE);
         text(g, "Data file: config/davidmarket-data.json", x + 24, y + 118, MUTED);
         text(g, "Your data is stored locally on this computer.", x + 24, y + 158, MUTED);
@@ -245,7 +246,10 @@ public class MarketScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent click, boolean doubleClick) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        int button = click.button();
         int w = Math.min(900, this.width - 30), h = Math.min(520, this.height - 30);
         int x = (this.width - w) / 2, y = (this.height - h) / 2;
         int sideX = x + 16, sideY = y + 76, sideW = 176;
@@ -298,7 +302,7 @@ public class MarketScreen extends Screen {
             DavidMarketClient.openDiscord();
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(click, doubleClick);
     }
 
     @Override
