@@ -57,13 +57,19 @@ public class MarketScreen extends Screen {
         priceBox = null;
         if (tab != Tab.TRADE) return;
 
-        int rx = contentX() + 390;
-        amountBox = new EditBox(this.font, rx + 18, contentY() + 115, contentW() - 426, 24, Component.literal("Amount"));
+        int w = contentW();
+        int gap = 10;
+        int leftW = Math.min(370, Math.max(250, (w - gap) * 48 / 100));
+        leftW = Math.min(leftW, w - 190);
+        int rx = contentX() + leftW + gap;
+        int rw = w - leftW - gap;
+        int fieldW = Math.max(1, rw - 36);
+        amountBox = new EditBox(this.font, rx + 18, contentY() + 156, fieldW, 24, Component.literal("Amount"));
         amountBox.setValue("1");
         amountBox.setFilter(s -> s.matches("\\d{0,9}"));
         amountBox.setBordered(false);
         amountBox.setTextColor(WHITE);
-        priceBox = new EditBox(this.font, rx + 18, contentY() + 185, contentW() - 426, 24, Component.literal("Unit price"));
+        priceBox = new EditBox(this.font, rx + 18, contentY() + 217, fieldW, 24, Component.literal("Unit price"));
         priceBox.setValue("15000000");
         priceBox.setFilter(s -> s.matches("\\d{0,15}"));
         priceBox.setBordered(false);
@@ -80,11 +86,9 @@ public class MarketScreen extends Screen {
     }
 
     private void panel(GuiGraphics g, int x, int y, int w, int h) {
-        g.fill(x, y, x + w, y + h, PANEL);
-        g.fill(x, y, x + w, y + 1, BORDER);
-        g.fill(x, y + h - 1, x + w, y + h, BORDER);
-        g.fill(x, y, x + 1, y + h, BORDER);
-        g.fill(x + w - 1, y, x + w, y + h, BORDER);
+        if (w <= 0 || h <= 0) return;
+        rounded(g, x, y, w, h, BORDER);
+        rounded(g, x + 1, y + 1, w - 2, h - 2, PANEL);
     }
 
     private void rounded(GuiGraphics g, int x, int y, int w, int h, int color) {
@@ -97,11 +101,9 @@ public class MarketScreen extends Screen {
     }
 
     private void card(GuiGraphics g, int x, int y, int w, int h, boolean hover) {
-        g.fill(x, y, x + w, y + h, hover ? PANEL_HOVER : PANEL);
-        g.fill(x, y, x + w, y + 1, BORDER);
-        g.fill(x, y + h - 1, x + w, y + h, BORDER);
-        g.fill(x, y, x + 1, y + h, BORDER);
-        g.fill(x + w - 1, y, x + w, y + h, BORDER);
+        if (w <= 0 || h <= 0) return;
+        rounded(g, x, y, w, h, BORDER);
+        rounded(g, x + 1, y + 1, w - 2, h - 2, hover ? PANEL_HOVER : PANEL);
     }
 
     private void label(GuiGraphics g, String s, int x, int y) {
@@ -279,7 +281,7 @@ public class MarketScreen extends Screen {
         text(g, "SELECT SPAWNER", x + 15, py + 15, WHITE);
         label(g, "Choose which asset to trade", x + 15, py + 31);
         int gx = x + 15, gy = py + 54, gapX = 8, gapY = 8;
-        int cellW = Math.max(64, (leftW - 38) / 3), cellH = 68;
+        int cellW = Math.max(32, (leftW - 38) / 3), cellH = 68;
         for (int i = 0; i < MarketData.TYPES.length; i++) {
             int bx = gx + (i % 3) * (cellW + gapX);
             int by = gy + (i / 3) * (cellH + gapY);
@@ -316,19 +318,17 @@ public class MarketScreen extends Screen {
     }
 
     private void inputBackground(GuiGraphics g, int x, int y, int w, int h) {
-        g.fill(x, y, x + w, y + h, 0xFF0D131A);
-        g.fill(x, y, x + w, y + 1, BORDER);
-        g.fill(x, y + h - 1, x + w, y + h, BORDER);
-        g.fill(x, y, x + 1, y + h, BORDER);
-        g.fill(x + w - 1, y, x + w, y + h, BORDER);
+        if (w <= 0 || h <= 0) return;
+        rounded(g, x, y, w, h, BORDER);
+        rounded(g, x + 1, y + 1, w - 2, h - 2, 0xFF0D131A);
     }
 
     private void button(GuiGraphics g, int x, int y, int w, int h, String name, boolean active, int mx, int my, int accent) {
         boolean hover = inside(mx, my, x, y, w, h);
+        if (w <= 0 || h <= 0) return;
         int bg = active ? (accent == RED ? RED_SOFT : GREEN_SOFT) : (hover ? PANEL_HOVER : PANEL_SOFT);
-        g.fill(x, y, x + w, y + h, bg);
-        g.fill(x, y, x + w, y + 1, active ? accent : BORDER);
-        g.fill(x, y + h - 1, x + w, y + h, active ? accent : BORDER);
+        rounded(g, x, y, w, h, active ? accent : BORDER);
+        rounded(g, x + 1, y + 1, w - 2, h - 2, bg);
         int tx = x + (w - this.font.width(name)) / 2;
         text(g, name, tx, y + (h - 8) / 2, active ? accent : WHITE);
     }
@@ -426,7 +426,7 @@ public class MarketScreen extends Screen {
             int py = y + 42, gap = 10;
             int leftW = Math.min(370, Math.max(250, (w - gap) * 48 / 100));
             leftW = Math.min(leftW, w - 190);
-            int gx = x + 15, gy = py + 54, cellW = Math.max(64, (leftW - 38) / 3), cellH = 68, gapX = 8, gapY = 8;
+            int gx = x + 15, gy = py + 54, cellW = Math.max(32, (leftW - 38) / 3), cellH = 68, gapX = 8, gapY = 8;
             for (int i = 0; i < MarketData.TYPES.length; i++) {
                 int bx = gx + (i % 3) * (cellW + gapX);
                 int by = gy + (i / 3) * (cellH + gapY);
