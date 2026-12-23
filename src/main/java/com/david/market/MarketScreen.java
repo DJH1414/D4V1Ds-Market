@@ -5,6 +5,9 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.Locale;
 
@@ -19,18 +22,18 @@ public class MarketScreen extends Screen {
     private EditBox priceBox;
     private long lastTabChange = System.currentTimeMillis();
 
-    private static final int ROOT = 0xF20D1512;
-    private static final int PANEL = 0xF215211C;
-    private static final int PANEL_HOVER = 0xFF1D3027;
-    private static final int PANEL_SOFT = 0xFF18251F;
-    private static final int BORDER = 0xFF28513F;
-    private static final int GREEN = 0xFF00D68F;
-    private static final int GREEN_SOFT = 0xFF193B2D;
+    private static final int ROOT = 0xF7080B08;
+    private static final int PANEL = 0xF90A100A;
+    private static final int PANEL_HOVER = 0xFF10250D;
+    private static final int PANEL_SOFT = 0xFF090E0A;
+    private static final int BORDER = 0xFF39E51E;
+    private static final int GREEN = 0xFF58F52B;
+    private static final int GREEN_SOFT = 0xFF173A0D;
     private static final int RED = 0xFFFF5263;
     private static final int RED_SOFT = 0xFF3A2029;
     private static final int WHITE = 0xFFF1F5F8;
-    private static final int MUTED = 0xFF8996A5;
-    private static final int FAINT = 0xFF566270;
+    private static final int MUTED = 0xFFB0B9AE;
+    private static final int FAINT = 0xFF657061;
 
     protected MarketScreen() {
         super(Component.literal("D4V1D's Market"));
@@ -88,7 +91,7 @@ public class MarketScreen extends Screen {
     private void panel(GuiGraphics g, int x, int y, int w, int h) {
         if (w <= 0 || h <= 0) return;
         rounded(g, x, y, w, h, BORDER);
-        rounded(g, x + 1, y + 1, w - 2, h - 2, PANEL);
+        rounded(g, x + 2, y + 2, w - 4, h - 4, PANEL);
     }
 
     private void rounded(GuiGraphics g, int x, int y, int w, int h, int color) {
@@ -103,7 +106,7 @@ public class MarketScreen extends Screen {
     private void card(GuiGraphics g, int x, int y, int w, int h, boolean hover) {
         if (w <= 0 || h <= 0) return;
         rounded(g, x, y, w, h, BORDER);
-        rounded(g, x + 1, y + 1, w - 2, h - 2, hover ? PANEL_HOVER : PANEL);
+        rounded(g, x + 2, y + 2, w - 4, h - 4, hover ? PANEL_HOVER : PANEL);
     }
 
     private void label(GuiGraphics g, String s, int x, int y) {
@@ -142,33 +145,36 @@ public class MarketScreen extends Screen {
         g.fill(x, y, x + 1, y + h, BORDER);
         g.fill(x + w - 1, y, x + w, y + h, BORDER);
 
-        // Top application bar.
-        g.fill(x + 1, y + 1, x + w - 1, y + 58, 0xFF10161E);
-        g.fill(x + 1, y + 57, x + w - 1, y + 58, 0xFF26323E);
-        g.fill(x + 18, y + 14, x + 48, y + 44, GREEN_SOFT);
-        text(g, "D", x + 29, y + 24, GREEN);
-        text(g, "D4V1D's MARKET", x + 60, y + 15, WHITE);
-        label(g, "DONUTSMP PORTFOLIO TERMINAL", x + 60, y + 32);
-        int statusX = x + w - 174;
-        g.fill(statusX, y + 22, statusX + 7, y + 29, GREEN);
-        label(g, "LOCAL DATA  •  ONLINE", statusX + 15, y + 22);
-        label(g, "v1.0", x + w - 50, y + 22);
+        // Application header: compact Discord card + strong product wordmark.
+        g.fill(x + 2, y + 2, x + w - 2, y + 65, 0xF9080D08);
+        g.fill(x + 2, y + 64, x + w - 2, y + 66, BORDER);
+        rounded(g, x + 16, y + 11, 306, 43, 0xFF253A20);
+        rounded(g, x + 18, y + 13, 302, 39, 0xFF0B120A);
+        rounded(g, x + 25, y + 18, 29, 29, 0xFF5865F2);
+        text(g, "D", x + 35, y + 27, WHITE);
+        text(g, "Join our Discord", x + 66, y + 17, WHITE);
+        label(g, "Join D4V1D's Market", x + 66, y + 34);
+        text(g, "↗", x + 291, y + 25, WHITE);
+        int brandX = x + w - 300;
+        text(g, "D4V1D's", brandX, y + 20, GREEN);
+        text(g, "Market", brandX + 89, y + 20, WHITE);
+        text(g, "↗", x + w - 34, y + 19, GREEN);
 
         // Sidebar.
         boolean compactNav = this.width < 820;
-        int sx = x + 10, sy = y + 76, sw = compactNav ? 40 : 154;
+        int sx = x + 10, sy = y + 78, sw = compactNav ? 40 : 200;
         if (!compactNav) label(g, "WORKSPACE", sx + 10, sy - 10);
         String[] names = {"Portfolio", "Buy / Sell", "History", "Settings"};
-        String[] glyphs = {"▦", "↔", "≡", "⚙"};
+        String[] glyphs = {"▥", "🛒", "◷", "⚙"};
         Tab[] tabs = {Tab.PORTFOLIO, Tab.TRADE, Tab.HISTORY, Tab.SETTINGS};
         for (int i = 0; i < tabs.length; i++) {
-            int by = sy + 10 + i * 48;
+            int by = sy + 8 + i * 48;
             boolean active = tab == tabs[i];
             boolean hover = inside(mouseX, mouseY, sx, by, sw, 40);
-            if (active || hover) rounded(g, sx, by, sw, 40, active ? GREEN_SOFT : PANEL_HOVER);
-            if (active) g.fill(sx, by + 7, sx + 2, by + 33, GREEN);
-            text(g, glyphs[i], compactNav ? sx + 14 : sx + 12, by + 13, active ? GREEN : MUTED);
-            if (!compactNav) text(g, names[i], sx + 38, by + 14, active ? WHITE : MUTED);
+            if (active || hover) { rounded(g, sx, by, sw, 42, active ? GREEN : BORDER); rounded(g, sx + 2, by + 2, sw - 4, 38, active ? GREEN_SOFT : PANEL_HOVER); }
+            if (active) g.fill(sx + 2, by + 7, sx + 5, by + 35, GREEN);
+            text(g, glyphs[i], compactNav ? sx + 14 : sx + 13, by + 14, active ? GREEN : MUTED);
+            if (!compactNav) text(g, names[i], sx + 43, by + 15, active ? WHITE : MUTED);
         }
 
         // Sidebar account summary.
@@ -196,76 +202,77 @@ public class MarketScreen extends Screen {
     }
 
     private void renderPortfolio(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
-        text(g, "Portfolio overview", x + 2, y + 2, WHITE);
-        label(g, "Your DonutSMP assets at a glance", x + 2, y + 18);
+        text(g, "Portfolio", x + 2, y + 2, WHITE);
+        label(g, "Your DonutSMP assets at a glance", x + 2, y + 19);
+        int liveX = x + w - 83;
+        rounded(g, liveX, y - 2, 76, 27, GREEN_SOFT);
+        g.fill(liveX + 12, y + 8, liveX + 19, y + 15, GREEN);
+        text(g, "Live", liveX + 26, y + 7, GREEN);
 
-        int heroY = y + 42;
-        card(g, x, heroY, w, 112, inside(mx, my, x, heroY, w, 112));
-        label(g, "TOTAL NET WORTH", x + 18, heroY + 17);
-        text(g, money(data.netWorth()), x + 18, heroY + 42, WHITE);
-        label(g, "BALANCE + ESTIMATED SPAWNER VALUE", x + 20, heroY + 79);
-        g.fill(x + w - 176, heroY + 19, x + w - 175, heroY + 91, BORDER);
-        label(g, "PORTFOLIO STATUS", x + w - 158, heroY + 24);
-        g.fill(x + w - 158, heroY + 48, x + w - 151, heroY + 55, GREEN);
-        text(g, "Tracking active", x + w - 142, heroY + 47, GREEN);
-        label(g, "Updated locally from trades and payments", x + w - 158, heroY + 68);
+        int top = y + 40;
+        // Net-worth hero, matching the visual hierarchy of the reference.
+        text(g, money(data.netWorth()), x + 2, top + 18, GREEN);
+        label(g, "TOTAL NET WORTH", x + 4, top + 57);
+        g.fill(x, top + 79, x + w, top + 80, 0xFF263323);
 
-        int gap = 10;
-        int statW = (w - gap * 2) / 3;
-        int statY = heroY + 122;
-        drawStat(g, x, statY, statW, 66, "LIQUID BALANCE", money(data.balance), data.balance >= 0 ? GREEN : RED, mx, my);
-        drawStat(g, x + statW + gap, statY, statW, 66, "SPAWNER VALUE", money(data.inventoryValue()), WHITE, mx, my);
-        double profit = data.totalRealizedProfit();
-        drawStat(g, x + (statW + gap) * 2, statY, statW, 66, "REALIZED PROFIT", (profit >= 0 ? "+" : "") + money(profit), profit >= 0 ? GREEN : RED, mx, my);
+        int row1 = top + 94;
+        text(g, "▰", x + 4, row1 + 1, GREEN);
+        text(g, "Liquid balance", x + 38, row1, WHITE);
+        rightText(g, money(data.balance), x + w - 8, row1 - 1, WHITE);
+        g.fill(x, row1 + 29, x + w, row1 + 30, 0xFF20291F);
 
-        int lowerY = statY + 77;
-        int leftW = (w - gap) * 2 / 3;
-        card(g, x, lowerY, leftW, h - (lowerY - y), inside(mx, my, x, lowerY, leftW, h - (lowerY - y)));
-        text(g, "SPAWNER ALLOCATION", x + 15, lowerY + 13, WHITE);
-        label(g, "Estimated value by tracked type", x + 15, lowerY + 29);
-        double total = Math.max(1, data.inventoryValue());
-        int rowY = lowerY + 51;
-        for (int i = 0; i < MarketData.TYPES.length; i++) {
-            String type = MarketData.TYPES[i];
-            MarketData.Holding holding = data.holdings.get(type);
-            if (holding == null) continue;
-            int yy = rowY + i * 25;
-            if (yy + 18 > y + h - 8) break;
-            text(g, type, x + 15, yy + 3, WHITE);
-            label(g, holding.amount + "x", x + 120, yy + 3);
-            int barX = x + 174, barW = Math.max(28, leftW - 270);
-            g.fill(barX, yy + 5, barX + barW, yy + 12, 0xFF27313C);
-            int fill = (int) (barW * Math.max(0, Math.min(1, holding.value() / total)));
-            if (fill > 0) g.fill(barX, yy + 5, barX + fill, yy + 12, GREEN);
-            rightText(g, money(holding.value()), x + leftW - 15, yy + 3, WHITE);
-        }
+        int row2 = row1 + 40;
+        text(g, "▣", x + 4, row2 + 1, GREEN);
+        text(g, "Spawner inventory", x + 38, row2, WHITE);
+        rightText(g, money(data.inventoryValue()), x + w - 8, row2 - 1, WHITE);
+        g.fill(x, row2 + 29, x + w, row2 + 30, 0xFF20291F);
 
-        int rx = x + leftW + gap;
-        int rw = w - leftW - gap;
-        card(g, rx, lowerY, rw, h - (lowerY - y), inside(mx, my, rx, lowerY, rw, h - (lowerY - y)));
-        text(g, "TOP HOLDING", rx + 14, lowerY + 13, WHITE);
-        String top = data.topSpawner();
-        MarketData.Holding topHolding = data.holdings.get(top);
-        if (topHolding != null && topHolding.amount > 0) {
-            text(g, top, rx + 14, lowerY + 47, GREEN);
-            text(g, money(topHolding.value()), rx + 14, lowerY + 73, WHITE);
-            label(g, topHolding.amount + " spawners owned", rx + 14, lowerY + 91);
-            double share = data.inventoryValue() <= 0 ? 0 : topHolding.value() / data.inventoryValue() * 100;
-            int holdingPanelH = h - (lowerY - y);
-            if (holdingPanelH >= 145) {
-                g.fill(rx + 14, lowerY + 116, rx + rw - 14, lowerY + 123, 0xFF27313C);
-                int sw = (int) ((rw - 28) * Math.max(0, Math.min(1, share / 100)));
-                if (sw > 0) g.fill(rx + 14, lowerY + 116, rx + 14 + sw, lowerY + 123, GREEN);
-                label(g, String.format(Locale.US, "%.1f%% of inventory", share), rx + 14, lowerY + 135);
-            } else {
-                label(g, String.format(Locale.US, "%.1f%% of inventory", share), rx + 14, lowerY + 111);
-            }
+        int featureY = row2 + 41;
+        int featureH = Math.min(82, Math.max(66, h - (featureY - y) - 64));
+        card(g, x - 4, featureY, w + 8, featureH, inside(mx, my, x - 4, featureY, w + 8, featureH));
+        String topType = data.topSpawner();
+        MarketData.Holding holding = data.holdings.get(topType);
+        if (holding != null && holding.amount > 0) {
+            itemIcon(g, topType, x + 13, featureY + 14);
+            text(g, topType + " Spawners", x + 54, featureY + 17, WHITE);
+            label(g, holding.amount + " owned  •  " + money(holding.value()) + " value", x + 54, featureY + 43);
+            double invShare = data.inventoryValue() <= 0 ? 0 : holding.value() / data.inventoryValue() * 100;
+            double netShare = data.netWorth() <= 0 ? 0 : holding.value() / data.netWorth() * 100;
+            int sep1 = x + w * 2 / 3;
+            int sep2 = x + w * 5 / 6;
+            g.fill(sep1, featureY + 12, sep1 + 1, featureY + featureH - 12, GREEN);
+            g.fill(sep2, featureY + 12, sep2 + 1, featureY + featureH - 12, GREEN);
+            text(g, String.format(Locale.US, "%.0f%%", invShare), sep1 + 15, featureY + 16, GREEN);
+            label(g, "of spawners", sep1 + 15, featureY + 43);
+            text(g, String.format(Locale.US, "%.0f%%", netShare), sep2 + 12, featureY + 16, GREEN);
+            label(g, "of net worth", sep2 + 12, featureY + 43);
         } else {
-            label(g, "No holdings yet.", rx + 14, lowerY + 52);
-            label(g, "Record a buy to begin", rx + 14, lowerY + 68);
-            label(g, "tracking your portfolio.", rx + 14, lowerY + 81);
+            text(g, "No spawner holdings yet", x + 18, featureY + 18, WHITE);
+            label(g, "Record a buy to start tracking your inventory.", x + 18, featureY + 42);
         }
-        label(g, data.totalSpawnerCount() + " total spawners tracked", rx + 14, y + h - 18);
+
+        int profitY = featureY + featureH + 22;
+        text(g, "↗", x + 3, profitY, GREEN);
+        text(g, "Realized profit", x + 38, profitY, WHITE);
+        double profit = data.totalRealizedProfit();
+        rightText(g, (profit >= 0 ? "+" : "") + money(profit), x + w - 8, profitY - 1, profit >= 0 ? GREEN : RED);
+        if (profitY + 28 < y + h) g.fill(x, profitY + 25, x + w, profitY + 26, 0xFF20291F);
+    }
+
+    private void itemIcon(GuiGraphics g, String type, int x, int y) {
+        Item item = switch (type) {
+            case "Skeleton" -> Items.SKELETON_SKULL;
+            case "Creeper" -> Items.CREEPER_HEAD;
+            case "Pig" -> Items.PIG_SPAWN_EGG;
+            case "Iron Golem" -> Items.IRON_INGOT;
+            case "Zombified Piglin" -> Items.PIGLIN_HEAD;
+            case "Blaze" -> Items.BLAZE_ROD;
+            case "Spider" -> Items.SPIDER_EYE;
+            case "Zombie" -> Items.ZOMBIE_HEAD;
+            case "Cow" -> Items.BEEF;
+            default -> Items.SPAWNER;
+        };
+        g.renderItem(new ItemStack(item), x, y);
     }
 
     private void drawStat(GuiGraphics g, int x, int y, int w, int h, String title, String value, int color, int mx, int my) {
@@ -275,51 +282,51 @@ public class MarketScreen extends Screen {
     }
 
     private void renderTrade(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
-        text(g, "Buy / Sell", x + 2, y + 2, WHITE);
-        label(g, "Record a spawner trade in your local portfolio", x + 2, y + 18);
-        int py = y + 42;
-        int panelH = h - 42;
+        text(g, "Buy / Sell Spawners", x + 2, y + 2, WHITE);
+        label(g, "Manage your DonutSMP spawner trades", x + 2, y + 19);
+        int py = y + 43;
+        int panelH = h - 43;
         int gap = 10;
-        int leftW = Math.min(370, Math.max(250, (w - gap) * 48 / 100));
+        int leftW = Math.min(390, Math.max(250, (w - gap) * 52 / 100));
         leftW = Math.min(leftW, w - 190);
         card(g, x, py, leftW, panelH, inside(mx, my, x, py, leftW, panelH));
-        text(g, "SELECT SPAWNER", x + 15, py + 15, WHITE);
-        label(g, "Choose which asset to trade", x + 15, py + 31);
-        int gx = x + 15, gy = py + 54, gapX = 8, gapY = 8;
-        int cellW = Math.max(32, (leftW - 38) / 3), cellH = 68;
+        int tabW = Math.min(164, (leftW - 36) / 2);
+        button(g, x + 12, py + 10, tabW, 32, "BUY SPAWNERS", !selling, mx, my, GREEN);
+        button(g, x + 20 + tabW, py + 10, tabW, 32, "SELL SPAWNERS", selling, mx, my, RED);
+        label(g, "SELECT SPAWNER TYPE", x + 15, py + 54);
+        int gx = x + 15, gy = py + 72, gapX = 8, gapY = 7;
+        int cellW = Math.max(42, (leftW - 38) / 3);
+        int cellH = Math.min(66, Math.max(50, (panelH - 102) / 3 - gapY));
         for (int i = 0; i < MarketData.TYPES.length; i++) {
             int bx = gx + (i % 3) * (cellW + gapX);
             int by = gy + (i / 3) * (cellH + gapY);
             boolean selected = selectedSpawner == i;
             boolean hover = inside(mx, my, bx, by, cellW, cellH);
-            g.fill(bx, by, bx + cellW, by + cellH, selected ? GREEN_SOFT : (hover ? PANEL_HOVER : PANEL_SOFT));
-            g.fill(bx, by, bx + cellW, by + 1, selected ? GREEN : BORDER);
-            text(g, MarketData.TYPES[i], bx + 9, by + 12, selected ? GREEN : WHITE);
-            MarketData.Holding holding = data.holdings.get(MarketData.TYPES[i]);
-            label(g, (holding == null ? 0 : holding.amount) + " owned", bx + 9, by + 37);
-            label(g, money(holding == null ? 0 : holding.value()), bx + 9, by + 51);
+            card(g, bx, by, cellW, cellH, selected || hover);
+            if (selected) g.fill(bx + 2, by + 2, bx + cellW - 2, by + 4, GREEN);
+            itemIcon(g, MarketData.TYPES[i], bx + (cellW - 16) / 2, by + 6);
+            String name = MarketData.TYPES[i];
+            int nameX = bx + (cellW - this.font.width(name)) / 2;
+            text(g, name, nameX, by + cellH - 18, selected ? GREEN : WHITE);
         }
 
         int rx = x + leftW + gap;
         int rw = w - leftW - gap;
         card(g, rx, py, rw, panelH, inside(mx, my, rx, py, rw, panelH));
         text(g, "TRADE DETAILS", rx + 16, py + 15, WHITE);
-        label(g, "Set the amount and unit price", rx + 16, py + 31);
-        int toggleY = py + 54;
-        int half = (rw - 42) / 2;
-        button(g, rx + 16, toggleY, half, 29, "BUY", !selling, mx, my, GREEN);
-        button(g, rx + 26 + half, toggleY, half, 29, "SELL", selling, mx, my, RED);
-        label(g, "AMOUNT", rx + 18, py + 97);
-        inputBackground(g, rx + 16, py + 109, rw - 32, 34);
-        label(g, "UNIT PRICE ($)", rx + 18, py + 158);
-        inputBackground(g, rx + 16, py + 170, rw - 32, 34);
+        label(g, "Amount and price per spawner", rx + 16, py + 33);
+        label(g, "AMOUNT", rx + 18, py + 65);
+        inputBackground(g, rx + 16, py + 78, rw - 32, 34);
+        label(g, "PRICE PER SPAWNER", rx + 18, py + 128);
+        inputBackground(g, rx + 16, py + 141, rw - 32, 34);
         double amount = parse(amountBox, 1);
         double unitPrice = parse(priceBox, 15_000_000);
         double total = amount * unitPrice;
-        label(g, "ESTIMATED TOTAL", rx + 18, py + 222);
-        text(g, money(total), rx + 18, py + 241, WHITE);
-        int btnY = py + panelH - 52;
-        button(g, rx + 16, btnY, Math.max(1, rw - 32), 36, selling ? "CONFIRM SELL" : "CONFIRM BUY", true, mx, my, selling ? RED : GREEN);
+        g.fill(rx + 16, py + 190, rx + rw - 16, py + 191, BORDER);
+        label(g, "ESTIMATED TOTAL", rx + 18, py + 204);
+        text(g, money(total), rx + 18, py + 228, GREEN);
+        int btnY = py + panelH - 49;
+        button(g, rx + 16, btnY, Math.max(1, rw - 32), 36, selling ? "SELL SPAWNERS" : "BUY SPAWNERS", true, mx, my, selling ? RED : GREEN);
     }
 
     private void inputBackground(GuiGraphics g, int x, int y, int w, int h) {
@@ -429,10 +436,10 @@ public class MarketScreen extends Screen {
         if (click.button() != 0) return super.mouseClicked(click, doubleClick);
 
         boolean compactNav = this.width < 820;
-        int sx = rootX() + 10, sy = rootY() + 76, sw = compactNav ? 40 : 154;
+        int sx = rootX() + 10, sy = rootY() + 78, sw = compactNav ? 40 : 200;
         Tab[] tabs = {Tab.PORTFOLIO, Tab.TRADE, Tab.HISTORY, Tab.SETTINGS};
         for (int i = 0; i < tabs.length; i++) {
-            int by = sy + 10 + i * 48;
+            int by = sy + 8 + i * 48;
             if (inside(mx, my, sx, by, sw, 40)) {
                 setTab(tabs[i]);
                 return true;
@@ -444,7 +451,7 @@ public class MarketScreen extends Screen {
             int py = y + 42, gap = 10;
             int leftW = Math.min(370, Math.max(250, (w - gap) * 48 / 100));
             leftW = Math.min(leftW, w - 190);
-            int gx = x + 15, gy = py + 54, cellW = Math.max(32, (leftW - 38) / 3), cellH = 68, gapX = 8, gapY = 8;
+            int gx = x + 15, gy = py + 72, gapX = 8, gapY = 7, cellW = Math.max(42, (leftW - 38) / 3), cellH = Math.min(66, Math.max(50, (h - 43 - 102) / 3 - gapY));
             for (int i = 0; i < MarketData.TYPES.length; i++) {
                 int bx = gx + (i % 3) * (cellW + gapX);
                 int by = gy + (i / 3) * (cellH + gapY);
@@ -454,10 +461,10 @@ public class MarketScreen extends Screen {
                 }
             }
             int rx = x + leftW + gap, rw = w - leftW - gap;
-            int half = (rw - 42) / 2, toggleY = py + 54;
-            if (inside(mx, my, rx + 16, toggleY, half, 29)) { selling = false; return true; }
-            if (inside(mx, my, rx + 26 + half, toggleY, half, 29)) { selling = true; return true; }
-            int btnY = py + (h - 42) - 52;
+            int tabW = Math.min(164, (leftW - 36) / 2), toggleY = py + 10;
+            if (inside(mx, my, x + 12, toggleY, tabW, 32)) { selling = false; return true; }
+            if (inside(mx, my, x + 20 + tabW, toggleY, tabW, 32)) { selling = true; return true; }
+            int btnY = py + (h - 43) - 49;
             if (inside(mx, my, rx + 16, btnY, Math.max(1, rw - 32), 36)) {
                 int amount = (int) parse(amountBox, 1);
                 double price = parse(priceBox, 15_000_000);
