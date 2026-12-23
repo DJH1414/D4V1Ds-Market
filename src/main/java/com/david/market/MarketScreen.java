@@ -124,6 +124,19 @@ public class MarketScreen extends Screen {
                 new FontDescription.Resource(Identifier.fromNamespaceAndPath(DavidMarketClient.MOD_ID, "ui"))));
     }
 
+    private void glowText(GuiGraphics g, Component value, int x, int y, int color) {
+        int halo = 0x3858F52B;
+        g.drawString(this.font, value, x - 1, y, halo, false);
+        g.drawString(this.font, value, x + 1, y, halo, false);
+        g.drawString(this.font, value, x, y - 1, halo, false);
+        g.drawString(this.font, value, x, y + 1, halo, false);
+        g.drawString(this.font, value, x - 1, y - 1, 0x2458F52B, false);
+        g.drawString(this.font, value, x + 1, y - 1, 0x2458F52B, false);
+        g.drawString(this.font, value, x - 1, y + 1, 0x2458F52B, false);
+        g.drawString(this.font, value, x + 1, y + 1, 0x2458F52B, false);
+        g.drawString(this.font, value, x, y, color, false);
+    }
+
     private void label(GuiGraphics g, String s, int x, int y) {
         g.drawString(this.font, uiText(s), x, y, MUTED, false);
     }
@@ -242,7 +255,7 @@ public class MarketScreen extends Screen {
         g.pose().pushMatrix();
         g.pose().translate(x + 2, top + 13);
         g.pose().scale(3.0f, 3.0f);
-        g.drawString(this.font, uiText(money(data.netWorth())), 0, 0, GREEN, true);
+        glowText(g, uiText(money(data.netWorth())), 0, 0, GREEN);
         g.pose().popMatrix();
         label(g, "TOTAL NET WORTH", x + 4, top + 57);
         g.fill(x, top + 79, x + w, top + 80, 0xFF263323);
