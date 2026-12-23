@@ -62,7 +62,7 @@ public class MarketScreen extends Screen {
 
         int w = contentW();
         int gap = 10;
-        int leftW = Math.min(370, Math.max(250, (w - gap) * 48 / 100));
+        int leftW = Math.min(390, Math.max(250, (w - gap) * 48 / 100));
         leftW = Math.min(leftW, w - 190);
         int rx = contentX() + leftW + gap;
         int rw = w - leftW - gap;
@@ -457,7 +457,7 @@ public class MarketScreen extends Screen {
         int x = contentX(), y = contentY(), w = contentW(), h = contentH();
         if (tab == Tab.TRADE) {
             int py = y + 42, gap = 10;
-            int leftW = Math.min(370, Math.max(250, (w - gap) * 48 / 100));
+            int leftW = Math.min(390, Math.max(250, (w - gap) * 48 / 100));
             leftW = Math.min(leftW, w - 190);
             int gx = x + 15, gy = py + 72, gapX = 8, gapY = 7, cellW = Math.max(42, (leftW - 38) / 3), cellH = Math.min(66, Math.max(50, (h - 43 - 102) / 3 - gapY));
             for (int i = 0; i < MarketData.TYPES.length; i++) {
