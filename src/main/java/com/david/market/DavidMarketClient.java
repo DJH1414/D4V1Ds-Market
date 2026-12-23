@@ -5,16 +5,18 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.minecraft.Util;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
+import java.awt.Desktop;
 import java.net.URI;
 
 public class DavidMarketClient implements ClientModInitializer {
     public static final String MOD_ID = "davidmarket";
-    public static final ResourceLocation LOGO = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/gui/logo.png");
+    public static final KeyMapping.Category KEY_CATEGORY = KeyMapping.Category.register(
+            Identifier.fromNamespaceAndPath(MOD_ID, "main")
+    );
     public static final MarketData DATA = MarketData.load();
     private static KeyMapping openKey;
 
@@ -23,8 +25,8 @@ public class DavidMarketClient implements ClientModInitializer {
         openKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.davidmarket.open",
                 InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_RIGHT_SHIFT,
-                "category.davidmarket"
+                GLFW.GLFW_KEY_6,
+                KEY_CATEGORY
         ));
 
         // DonutSMP reports payments as ordinary server/game messages. Listen to both
@@ -44,6 +46,12 @@ public class DavidMarketClient implements ClientModInitializer {
     }
 
     public static void openDiscord() {
-        Util.getPlatform().openUri(URI.create("https://discord.gg/davids-market"));
+        try {
+            if (Desktop.isDesktopSupported()) {
+                Desktop.getDesktop().browse(URI.create("https://discord.gg/davids-market"));
+            }
+        } catch (Exception e) {
+            System.err.println("[D4V1D's Market] Could not open Discord: " + e.getMessage());
+        }
     }
 }
