@@ -5,6 +5,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -97,9 +98,16 @@ public class MarketScreen extends Screen {
 
     private void rounded(GuiGraphics g, int x, int y, int w, int h, int color) {
         if (w <= 0 || h <= 0) return;
-        int r = Math.min(8, Math.min(w / 2, h / 2));
+        int r = Math.min(12, Math.min(w / 2, h / 2));
         for (int row = 0; row < h; row++) {
-            int inset = row < r ? r - row : row >= h - r ? row - (h - r) + 1 : 0;
+            int inset = 0;
+            if (row < r) {
+                double dy = r - row - 0.5;
+                inset = (int) Math.ceil(r - Math.sqrt(Math.max(0.0, r * r - dy * dy)));
+            } else if (row >= h - r) {
+                double dy = row - (h - r) + 0.5;
+                inset = (int) Math.ceil(r - Math.sqrt(Math.max(0.0, r * r - dy * dy)));
+            }
             g.fill(x + inset, y + row, x + w - inset, y + row + 1, color);
         }
     }
@@ -110,12 +118,17 @@ public class MarketScreen extends Screen {
         rounded(g, x + 2, y + 2, w - 4, h - 4, hover ? PANEL_HOVER : PANEL);
     }
 
+    private Component uiText(String value) {
+        return Component.literal(value).withStyle(style -> style.withFont(
+                Identifier.fromNamespaceAndPath(DavidMarketClient.MOD_ID, "ui")));
+    }
+
     private void label(GuiGraphics g, String s, int x, int y) {
-        g.drawString(this.font, Component.literal(s), x, y, MUTED, false);
+        g.drawString(this.font, uiText(s), x, y, MUTED, false);
     }
 
     private void text(GuiGraphics g, String s, int x, int y, int color) {
-        g.drawString(this.font, Component.literal(s), x, y, color, true);
+        g.drawString(this.font, uiText(s), x, y, color, true);
     }
 
     private void rightText(GuiGraphics g, String s, int right, int y, int color) {
@@ -127,7 +140,7 @@ public class MarketScreen extends Screen {
         g.pose().pushMatrix();
         g.pose().translate(centerX, y);
         g.pose().scale(scale, scale);
-        g.drawString(this.font, Component.literal(value), -this.font.width(value) / 2, 0, color, true);
+        g.drawString(this.font, uiText(value), -this.font.width(uiText(value)) / 2, 0, color, true);
         g.pose().popMatrix();
     }
 
@@ -149,11 +162,8 @@ public class MarketScreen extends Screen {
         g.fill(0, 0, this.width, this.height, 0xB9000000);
         // Subtle ambient corner accents, rather than Minecraft's default menu backdrop.
         g.fill(0, 0, this.width, 2, 0xFF101820);
-        g.fill(x, y, x + w, y + h, ROOT);
-        g.fill(x, y, x + w, y + 1, BORDER);
-        g.fill(x, y + h - 1, x + w, y + h, BORDER);
-        g.fill(x, y, x + 1, y + h, BORDER);
-        g.fill(x + w - 1, y, x + w, y + h, BORDER);
+        rounded(g, x, y, w, h, BORDER);
+        rounded(g, x + 2, y + 2, w - 4, h - 4, ROOT);
 
         // Application header: compact Discord card + strong product wordmark.
         g.fill(x + 2, y + 2, x + w - 2, y + 65, 0xF9080D08);
