@@ -40,9 +40,10 @@ public class MarketScreen extends Screen {
     private int rootY() { return (this.height - Math.min(570, this.height - 24)) / 2; }
     private int rootW() { return Math.min(980, this.width - 24); }
     private int rootH() { return Math.min(570, this.height - 24); }
-    private int contentX() { return rootX() + 184; }
+    private int sidebarWidth() { return this.width < 820 ? 54 : 184; }
+    private int contentX() { return rootX() + sidebarWidth(); }
     private int contentY() { return rootY() + 76; }
-    private int contentW() { return rootW() - 204; }
+    private int contentW() { return rootW() - sidebarWidth() - 20; }
     private int contentH() { return rootH() - 98; }
 
     @Override
@@ -84,6 +85,15 @@ public class MarketScreen extends Screen {
         g.fill(x, y + h - 1, x + w, y + h, BORDER);
         g.fill(x, y, x + 1, y + h, BORDER);
         g.fill(x + w - 1, y, x + w, y + h, BORDER);
+    }
+
+    private void rounded(GuiGraphics g, int x, int y, int w, int h, int color) {
+        if (w <= 0 || h <= 0) return;
+        int r = Math.min(5, Math.min(w / 2, h / 2));
+        for (int row = 0; row < h; row++) {
+            int inset = row < r ? r - row : row >= h - r ? row - (h - r) + 1 : 0;
+            g.fill(x + inset, y + row, x + w - inset, y + row + 1, color);
+        }
     }
 
     private void card(GuiGraphics g, int x, int y, int w, int h, boolean hover) {
@@ -143,8 +153,9 @@ public class MarketScreen extends Screen {
         label(g, "v1.0", x + w - 50, y + 22);
 
         // Sidebar.
-        int sx = x + 14, sy = y + 76, sw = 154;
-        label(g, "WORKSPACE", sx + 10, sy - 10);
+        boolean compactNav = this.width < 820;
+        int sx = x + 10, sy = y + 76, sw = compactNav ? 40 : 154;
+        if (!compactNav) label(g, "WORKSPACE", sx + 10, sy - 10);
         String[] names = {"Portfolio", "Buy / Sell", "History", "Settings"};
         String[] glyphs = {"▦", "↔", "≡", "⚙"};
         Tab[] tabs = {Tab.PORTFOLIO, Tab.TRADE, Tab.HISTORY, Tab.SETTINGS};
@@ -152,19 +163,21 @@ public class MarketScreen extends Screen {
             int by = sy + 10 + i * 48;
             boolean active = tab == tabs[i];
             boolean hover = inside(mouseX, mouseY, sx, by, sw, 40);
-            if (active || hover) g.fill(sx, by, sx + sw, by + 40, active ? GREEN_SOFT : PANEL_HOVER);
-            if (active) g.fill(sx, by + 5, sx + 3, by + 35, GREEN);
-            text(g, glyphs[i], sx + 12, by + 13, active ? GREEN : MUTED);
-            text(g, names[i], sx + 38, by + 14, active ? WHITE : MUTED);
+            if (active || hover) rounded(g, sx, by, sw, 40, active ? GREEN_SOFT : PANEL_HOVER);
+            if (active) g.fill(sx, by + 7, sx + 2, by + 33, GREEN);
+            text(g, glyphs[i], compactNav ? sx + 14 : sx + 12, by + 13, active ? GREEN : MUTED);
+            if (!compactNav) text(g, names[i], sx + 38, by + 14, active ? WHITE : MUTED);
         }
 
         // Sidebar account summary.
-        int footY = y + h - 94;
-        panel(g, sx, footY, sw, 76);
-        label(g, "TRACKED ASSETS", sx + 10, footY + 11);
-        text(g, String.valueOf(data.totalSpawnerCount()), sx + 10, footY + 29, WHITE);
-        label(g, "SPAWNERS", sx + 10, footY + 49);
-        g.fill(sx + sw - 24, footY + 30, sx + sw - 14, footY + 40, GREEN);
+        if (!compactNav) {
+            int footY = y + h - 94;
+            panel(g, sx, footY, sw, 76);
+            label(g, "TRACKED ASSETS", sx + 10, footY + 11);
+            text(g, String.valueOf(data.totalSpawnerCount()), sx + 10, footY + 29, WHITE);
+            label(g, "SPAWNERS", sx + 10, footY + 49);
+            g.fill(sx + sw - 24, footY + 30, sx + sw - 14, footY + 40, GREEN);
+        }
 
         int cx = contentX(), cy = contentY(), cw = contentW(), ch = contentH();
         float slide = Math.min(1f, (System.currentTimeMillis() - lastTabChange) / 180f);
@@ -258,11 +271,15 @@ public class MarketScreen extends Screen {
         text(g, "Buy / Sell", x + 2, y + 2, WHITE);
         label(g, "Record a spawner trade in your local portfolio", x + 2, y + 18);
         int py = y + 42;
-        int leftW = 370;
-        card(g, x, py, leftW, h - 42, inside(mx, my, x, py, leftW, h - 42));
+        int panelH = h - 42;
+        int gap = 10;
+        int leftW = Math.min(370, Math.max(250, (w - gap) * 48 / 100));
+        leftW = Math.min(leftW, w - 190);
+        card(g, x, py, leftW, panelH, inside(mx, my, x, py, leftW, panelH));
         text(g, "SELECT SPAWNER", x + 15, py + 15, WHITE);
         label(g, "Choose which asset to trade", x + 15, py + 31);
-        int gx = x + 15, gy = py + 54, cellW = 108, cellH = 68, gapX = 8, gapY = 8;
+        int gx = x + 15, gy = py + 54, gapX = 8, gapY = 8;
+        int cellW = Math.max(64, (leftW - 38) / 3), cellH = 68;
         for (int i = 0; i < MarketData.TYPES.length; i++) {
             int bx = gx + (i % 3) * (cellW + gapX);
             int by = gy + (i / 3) * (cellH + gapY);
@@ -276,9 +293,9 @@ public class MarketScreen extends Screen {
             label(g, money(holding == null ? 0 : holding.value()), bx + 9, by + 51);
         }
 
-        int rx = x + leftW + 10;
-        int rw = w - leftW - 10;
-        card(g, rx, py, rw, h - 42, inside(mx, my, rx, py, rw, h - 42));
+        int rx = x + leftW + gap;
+        int rw = w - leftW - gap;
+        card(g, rx, py, rw, panelH, inside(mx, my, rx, py, rw, panelH));
         text(g, "TRADE DETAILS", rx + 16, py + 15, WHITE);
         label(g, "Set the amount and unit price", rx + 16, py + 31);
         int toggleY = py + 54;
@@ -294,9 +311,8 @@ public class MarketScreen extends Screen {
         double total = amount * unitPrice;
         label(g, "ESTIMATED TOTAL", rx + 18, py + 222);
         text(g, money(total), rx + 18, py + 241, WHITE);
-        int btnY = py + h - 42 - 54;
-        button(g, rx + 16, btnY, rw - 32, 36, selling ? "CONFIRM SELL" : "CONFIRM BUY", true, mx, my, selling ? RED : GREEN);
-        label(g, "Sells are limited to your recorded holdings.", rx + 18, py + h - 42 - 13);
+        int btnY = py + panelH - 52;
+        button(g, rx + 16, btnY, Math.max(1, rw - 32), 36, selling ? "CONFIRM SELL" : "CONFIRM BUY", true, mx, my, selling ? RED : GREEN);
     }
 
     private void inputBackground(GuiGraphics g, int x, int y, int w, int h) {
@@ -394,7 +410,8 @@ public class MarketScreen extends Screen {
         double mx = click.x(), my = click.y();
         if (click.button() != 0) return super.mouseClicked(click, doubleClick);
 
-        int sx = rootX() + 14, sy = rootY() + 76, sw = 154;
+        boolean compactNav = this.width < 820;
+        int sx = rootX() + 10, sy = rootY() + 76, sw = compactNav ? 40 : 154;
         Tab[] tabs = {Tab.PORTFOLIO, Tab.TRADE, Tab.HISTORY, Tab.SETTINGS};
         for (int i = 0; i < tabs.length; i++) {
             int by = sy + 10 + i * 48;
@@ -406,8 +423,10 @@ public class MarketScreen extends Screen {
 
         int x = contentX(), y = contentY(), w = contentW(), h = contentH();
         if (tab == Tab.TRADE) {
-            int py = y + 42, leftW = 370;
-            int gx = x + 15, gy = py + 54, cellW = 108, cellH = 68, gapX = 8, gapY = 8;
+            int py = y + 42, gap = 10;
+            int leftW = Math.min(370, Math.max(250, (w - gap) * 48 / 100));
+            leftW = Math.min(leftW, w - 190);
+            int gx = x + 15, gy = py + 54, cellW = Math.max(64, (leftW - 38) / 3), cellH = 68, gapX = 8, gapY = 8;
             for (int i = 0; i < MarketData.TYPES.length; i++) {
                 int bx = gx + (i % 3) * (cellW + gapX);
                 int by = gy + (i / 3) * (cellH + gapY);
@@ -416,12 +435,12 @@ public class MarketScreen extends Screen {
                     return true;
                 }
             }
-            int rx = x + leftW + 10, rw = w - leftW - 10;
+            int rx = x + leftW + gap, rw = w - leftW - gap;
             int half = (rw - 42) / 2, toggleY = py + 54;
             if (inside(mx, my, rx + 16, toggleY, half, 29)) { selling = false; return true; }
             if (inside(mx, my, rx + 26 + half, toggleY, half, 29)) { selling = true; return true; }
-            int btnY = py + h - 42 - 54;
-            if (inside(mx, my, rx + 16, btnY, rw - 32, 36)) {
+            int btnY = py + (h - 42) - 52;
+            if (inside(mx, my, rx + 16, btnY, Math.max(1, rw - 32), 36)) {
                 int amount = (int) parse(amountBox, 1);
                 double price = parse(priceBox, 15_000_000);
                 if (amount > 0 && price >= 0) data.addEntry(MarketData.TYPES[selectedSpawner], selling ? "SELL" : "BUY", amount, price);
