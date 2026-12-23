@@ -185,6 +185,8 @@ public class MarketScreen extends Screen {
         // Sidebar.
         boolean compactNav = this.width < 820;
         int sx = x + 10, sy = y + 78, sw = compactNav ? 40 : 200;
+        rounded(g, sx - 3, sy - 17, sw + 6, h - 88, 0xFF17221A);
+        rounded(g, sx - 2, sy - 16, sw + 4, h - 90, 0xF90A100A);
         if (!compactNav) label(g, "WORKSPACE", sx + 10, sy - 10);
         String[] names = {"Portfolio", "Buy / Sell", "History", "Settings"};
         String[] glyphs = {"◫", "↔", "◷", "⚙"};
@@ -193,8 +195,11 @@ public class MarketScreen extends Screen {
             int by = sy + 8 + i * 48;
             boolean active = tab == tabs[i];
             boolean hover = inside(mouseX, mouseY, sx, by, sw, 40);
-            if (active || hover) { rounded(g, sx, by, sw, 42, active ? GREEN : BORDER); rounded(g, sx + 2, by + 2, sw - 4, 38, active ? GREEN_SOFT : PANEL_HOVER); }
-            if (active) g.fill(sx + 2, by + 7, sx + 5, by + 35, GREEN);
+            if (active || hover) {
+                rounded(g, sx + 3, by + 2, sw - 6, 38, active ? 0xFF203B27 : 0xFF121B15);
+                rounded(g, sx + 4, by + 3, sw - 8, 36, active ? GREEN_SOFT : PANEL_HOVER);
+            }
+            if (active) rounded(g, sx + 5, by + 11, 3, 20, GREEN);
             text(g, glyphs[i], compactNav ? sx + 14 : sx + 13, by + 14, active ? GREEN : MUTED);
             if (!compactNav) text(g, names[i], sx + 43, by + 15, active ? WHITE : MUTED);
         }
@@ -356,17 +361,19 @@ public class MarketScreen extends Screen {
 
     private void inputBackground(GuiGraphics g, int x, int y, int w, int h) {
         if (w <= 0 || h <= 0) return;
-        rounded(g, x, y, w, h, BORDER);
+        rounded(g, x, y, w, h, 0xFF344239);
         rounded(g, x + 1, y + 1, w - 2, h - 2, 0xFF0D131A);
     }
 
     private void button(GuiGraphics g, int x, int y, int w, int h, String name, boolean active, int mx, int my, int accent) {
         boolean hover = inside(mx, my, x, y, w, h);
         if (w <= 0 || h <= 0) return;
-        int bg = active ? (accent == RED ? RED_SOFT : GREEN_SOFT) : (hover ? PANEL_HOVER : PANEL_SOFT);
-        rounded(g, x, y, w, h, active ? accent : BORDER);
+        int bg = active ? (accent == RED ? 0xFF302027 : 0xFF1B3020) : (hover ? 0xFF18221B : 0xFF101711);
+        int outline = active ? (accent == RED ? 0xFF76505A : 0xFF426B49) : (hover ? 0xFF455449 : 0xFF29372D);
+        rounded(g, x, y, w, h, outline);
         rounded(g, x + 1, y + 1, w - 2, h - 2, bg);
-        int tx = x + (w - this.font.width(name)) / 2;
+        Component styledName = uiText(name);
+        int tx = x + (w - this.font.width(styledName)) / 2;
         text(g, name, tx, y + (h - 8) / 2, active ? accent : WHITE);
     }
 
