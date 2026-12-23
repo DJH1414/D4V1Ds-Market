@@ -1,1 +1,19 @@
-D4V1D's Market Fabric 1.21.11 - prototype 0.1.0\nOpen with GitHub Actions to build the JAR. Read README.md first.\n
+D4V1D's Market — Minecraft 1.21.11 / Fabric
+
+Implemented in source:
+- Portfolio dashboard and local spawner inventory valuation.
+- Manual buy/sell trades with weighted average prices and sell-inventory validation.
+- Trade undo with portfolio rebuild.
+- DonutSMP payment message parsing for:
+  - <username> paid you $<amount>
+  - you paid <username> $<amount>
+- Separate persistent payment ledger and payment history display.
+- GitHub Actions build workflow using Java 21 and Gradle 9.2.1.
+
+Not implemented yet:
+- Shared online database, leaderboards, shared market statistics, shared price updates, themes/customization, giveaways.
+- Custom mob-head artwork integration in this source tree.
+
+Verification:
+- Source changes are committed to main.
+- Local Gradle build has not been run in this environment; use the GitHub Actions build artifact and test in Minecraft before treating this version as verified.
