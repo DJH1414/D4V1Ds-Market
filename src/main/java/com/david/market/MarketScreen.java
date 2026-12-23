@@ -251,10 +251,15 @@ public class MarketScreen extends Screen {
             text(g, money(topHolding.value()), rx + 14, lowerY + 73, WHITE);
             label(g, topHolding.amount + " spawners owned", rx + 14, lowerY + 91);
             double share = data.inventoryValue() <= 0 ? 0 : topHolding.value() / data.inventoryValue() * 100;
-            g.fill(rx + 14, lowerY + 116, rx + rw - 14, lowerY + 123, 0xFF27313C);
-            int sw = (int) ((rw - 28) * Math.max(0, Math.min(1, share / 100)));
-            if (sw > 0) g.fill(rx + 14, lowerY + 116, rx + 14 + sw, lowerY + 123, GREEN);
-            label(g, String.format(Locale.US, "%.1f%% of inventory", share), rx + 14, lowerY + 135);
+            int holdingPanelH = h - (lowerY - y);
+            if (holdingPanelH >= 145) {
+                g.fill(rx + 14, lowerY + 116, rx + rw - 14, lowerY + 123, 0xFF27313C);
+                int sw = (int) ((rw - 28) * Math.max(0, Math.min(1, share / 100)));
+                if (sw > 0) g.fill(rx + 14, lowerY + 116, rx + 14 + sw, lowerY + 123, GREEN);
+                label(g, String.format(Locale.US, "%.1f%% of inventory", share), rx + 14, lowerY + 135);
+            } else {
+                label(g, String.format(Locale.US, "%.1f%% of inventory", share), rx + 14, lowerY + 111);
+            }
         } else {
             label(g, "No holdings yet.", rx + 14, lowerY + 52);
             label(g, "Record a buy to begin", rx + 14, lowerY + 68);
@@ -384,25 +389,38 @@ public class MarketScreen extends Screen {
         text(g, "Settings", x + 2, y + 2, WHITE);
         label(g, "Local preferences and connection status", x + 2, y + 18);
         int py = y + 43;
-        card(g, x, py, w, 94, inside(mx, my, x, py, w, 94));
-        text(g, "INTERFACE", x + 16, py + 15, WHITE);
-        label(g, "Open dashboard", x + 16, py + 42);
-        text(g, "6", x + w - 44, py + 40, GREEN);
-        label(g, "Press 6 at any time while no other screen is open.", x + 16, py + 63);
+        int available = Math.max(0, h - 43);
+        int gap = 9;
+        int firstH = Math.min(94, Math.max(72, available / 4));
+        int secondH = Math.min(112, Math.max(90, (available - firstH - gap * 2) / 2));
+        int firstY = py;
+        int secondY = firstY + firstH + gap;
+        int thirdY = secondY + secondH + gap;
+        int thirdH = Math.max(0, y + h - thirdY);
 
-        card(g, x, py + 105, w, 112, inside(mx, my, x, py + 105, w, 112));
-        text(g, "AUTOMATIC PAYMENTS", x + 16, py + 120, WHITE);
-        g.fill(x + w - 102, py + 121, x + w - 95, py + 128, GREEN);
-        text(g, "ENABLED", x + w - 87, py + 119, GREEN);
-        label(g, "Incoming: username paid you $amount", x + 16, py + 150);
-        label(g, "Outgoing: you paid username $amount", x + 16, py + 169);
-        label(g, "Detected payments update your local balance and history.", x + 16, py + 192);
+        card(g, x, firstY, w, firstH, inside(mx, my, x, firstY, w, firstH));
+        text(g, "INTERFACE", x + 16, firstY + 15, WHITE);
+        label(g, "Open dashboard", x + 16, firstY + 42);
+        text(g, "6", x + w - 44, firstY + 40, GREEN);
+        if (firstH >= 78) label(g, "Press 6 while no other screen is open.", x + 16, firstY + 63);
 
-        card(g, x, py + 228, w, 100, inside(mx, my, x, py + 228, w, 100));
-        text(g, "LOCAL STORAGE", x + 16, py + 243, WHITE);
-        label(g, "config/davidmarket-data.json", x + 16, py + 270);
-        label(g, "Your portfolio is saved on this computer.", x + 16, py + 290);
-        button(g, x + w - 150, py + 255, 132, 32, "OPEN DISCORD", false, mx, my, GREEN);
+        card(g, x, secondY, w, secondH, inside(mx, my, x, secondY, w, secondH));
+        text(g, "AUTOMATIC PAYMENTS", x + 16, secondY + 15, WHITE);
+        g.fill(x + w - 102, secondY + 16, x + w - 95, secondY + 23, GREEN);
+        text(g, "ENABLED", x + w - 87, secondY + 14, GREEN);
+        label(g, "Incoming: username paid you $amount", x + 16, secondY + 43);
+        label(g, "Outgoing: you paid username $amount", x + 16, secondY + 62);
+        if (secondH >= 96) label(g, "Detected payments update your local balance and history.", x + 16, secondY + 81);
+
+        if (thirdH >= 42) {
+            card(g, x, thirdY, w, thirdH, inside(mx, my, x, thirdY, w, thirdH));
+            text(g, "LOCAL STORAGE", x + 16, thirdY + 13, WHITE);
+            label(g, "config/davidmarket-data.json", x + 16, thirdY + 31);
+            if (thirdH >= 68) {
+                label(g, "Your portfolio is saved on this computer.", x + 16, thirdY + 50);
+                button(g, x + w - 150, thirdY + 12, 132, 28, "OPEN DISCORD", false, mx, my, GREEN);
+            }
+        }
     }
 
     @Override
@@ -459,7 +477,13 @@ public class MarketScreen extends Screen {
             }
         } else if (tab == Tab.SETTINGS) {
             int py = y + 43;
-            if (inside(mx, my, x + w - 150, py + 255, 132, 32)) {
+            int available = Math.max(0, h - 43);
+            int gap = 9;
+            int firstH = Math.min(94, Math.max(72, available / 4));
+            int secondH = Math.min(112, Math.max(90, (available - firstH - gap * 2) / 2));
+            int thirdY = py + firstH + gap + secondH + gap;
+            int thirdH = Math.max(0, y + h - thirdY);
+            if (thirdH >= 68 && inside(mx, my, x + w - 150, thirdY + 12, 132, 28)) {
                 DavidMarketClient.openDiscord();
                 return true;
             }
