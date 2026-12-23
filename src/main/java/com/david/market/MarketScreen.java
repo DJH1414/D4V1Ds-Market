@@ -19,13 +19,13 @@ public class MarketScreen extends Screen {
     private EditBox priceBox;
     private long lastTabChange = System.currentTimeMillis();
 
-    private static final int ROOT = 0xF20B0F14;
-    private static final int PANEL = 0xF2131922;
-    private static final int PANEL_HOVER = 0xFF1B2530;
-    private static final int PANEL_SOFT = 0xFF171E27;
-    private static final int BORDER = 0xFF293440;
+    private static final int ROOT = 0xF20D1512;
+    private static final int PANEL = 0xF215211C;
+    private static final int PANEL_HOVER = 0xFF1D3027;
+    private static final int PANEL_SOFT = 0xFF18251F;
+    private static final int BORDER = 0xFF28513F;
     private static final int GREEN = 0xFF00D68F;
-    private static final int GREEN_SOFT = 0xFF123D32;
+    private static final int GREEN_SOFT = 0xFF193B2D;
     private static final int RED = 0xFFFF5263;
     private static final int RED_SOFT = 0xFF3A2029;
     private static final int WHITE = 0xFFF1F5F8;
@@ -93,7 +93,7 @@ public class MarketScreen extends Screen {
 
     private void rounded(GuiGraphics g, int x, int y, int w, int h, int color) {
         if (w <= 0 || h <= 0) return;
-        int r = Math.min(5, Math.min(w / 2, h / 2));
+        int r = Math.min(8, Math.min(w / 2, h / 2));
         for (int row = 0; row < h; row++) {
             int inset = row < r ? r - row : row >= h - r ? row - (h - r) + 1 : 0;
             g.fill(x + inset, y + row, x + w - inset, y + row + 1, color);
