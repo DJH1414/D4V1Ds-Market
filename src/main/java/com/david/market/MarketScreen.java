@@ -43,7 +43,7 @@ public class MarketScreen extends Screen {
     private int rootY() { return (this.height - Math.min(570, this.height - 24)) / 2; }
     private int rootW() { return Math.min(980, this.width - 24); }
     private int rootH() { return Math.min(570, this.height - 24); }
-    private int sidebarWidth() { return this.width < 820 ? 54 : 184; }
+    private int sidebarWidth() { return this.width < 820 ? 54 : 220; }
     private int contentX() { return rootX() + sidebarWidth(); }
     private int contentY() { return rootY() + 76; }
     private int contentW() { return rootW() - sidebarWidth() - 20; }
@@ -67,12 +67,12 @@ public class MarketScreen extends Screen {
         int rx = contentX() + leftW + gap;
         int rw = w - leftW - gap;
         int fieldW = Math.max(1, rw - 36);
-        amountBox = new EditBox(this.font, rx + 18, contentY() + 156, fieldW, 24, Component.literal("Amount"));
+        amountBox = new EditBox(this.font, rx + 18, contentY() + 121, fieldW, 24, Component.literal("Amount"));
         amountBox.setValue("1");
         amountBox.setFilter(s -> s.matches("\\d{0,9}"));
         amountBox.setBordered(false);
         amountBox.setTextColor(WHITE);
-        priceBox = new EditBox(this.font, rx + 18, contentY() + 217, fieldW, 24, Component.literal("Unit price"));
+        priceBox = new EditBox(this.font, rx + 18, contentY() + 184, fieldW, 24, Component.literal("Unit price"));
         priceBox.setValue("15000000");
         priceBox.setFilter(s -> s.matches("\\d{0,15}"));
         priceBox.setBordered(false);
@@ -211,7 +211,11 @@ public class MarketScreen extends Screen {
 
         int top = y + 40;
         // Net-worth hero, matching the visual hierarchy of the reference.
-        text(g, money(data.netWorth()), x + 2, top + 18, GREEN);
+        g.pose().pushMatrix();
+        g.pose().translate(x + 2, top + 13);
+        g.pose().scale(3.0f, 3.0f);
+        g.drawString(this.font, Component.literal(money(data.netWorth())), 0, 0, GREEN, true);
+        g.pose().popMatrix();
         label(g, "TOTAL NET WORTH", x + 4, top + 57);
         g.fill(x, top + 79, x + w, top + 80, 0xFF263323);
 
@@ -434,6 +438,10 @@ public class MarketScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent click, boolean doubleClick) {
         double mx = click.x(), my = click.y();
         if (click.button() != 0) return super.mouseClicked(click, doubleClick);
+        if (inside(mx, my, rootX() + 16, rootY() + 11, 306, 43)) {
+            DavidMarketClient.openDiscord();
+            return true;
+        }
 
         boolean compactNav = this.width < 820;
         int sx = rootX() + 10, sy = rootY() + 78, sw = compactNav ? 40 : 200;
