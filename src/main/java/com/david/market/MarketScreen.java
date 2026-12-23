@@ -11,7 +11,7 @@ import java.util.Locale;
 public class MarketScreen extends Screen {
     private enum Tab { PORTFOLIO, TRADE, HISTORY, SETTINGS }
     private Tab tab = Tab.PORTFOLIO;
-    private final MarketData data = MarketData.load();
+    private final MarketData data = DavidMarketClient.DATA;
     private int selectedSpawner = 1;
     private boolean selling = false;
     private EditBox amountBox;
@@ -168,9 +168,11 @@ public class MarketScreen extends Screen {
         } else {
             text(g, "Add trades to see your largest holding.", x + 34, cardY + 42, MUTED);
         }
-        text(g, "Realized profit", x + 24, cardY + 113, WHITE);
-        double profit = data.holdings.values().stream().mapToDouble(v -> v.realizedProfit).sum();
-        text(g, (profit >= 0 ? "+" : "") + money(profit), x + w - 110, cardY + 113, profit >= 0 ? GREEN : RED);
+        text(g, "Total spawners", x + 24, cardY + 113, WHITE);
+        text(g, String.valueOf(data.totalSpawnerCount()), x + w - 110, cardY + 113, WHITE);
+        double profit = data.totalRealizedProfit();
+        text(g, "Realized profit", x + 24, cardY + 139, WHITE);
+        text(g, (profit >= 0 ? "+" : "") + money(profit), x + w - 110, cardY + 139, profit >= 0 ? GREEN : RED);
         text(g, "Values are estimates based on your tracked trades.", x + 24, y + h - 24, MUTED);
     }
 
@@ -208,19 +210,27 @@ public class MarketScreen extends Screen {
     private void renderHistory(GuiGraphics g, int x, int y, int w, int h) {
         text(g, "Transaction History", x + 20, y + 16, WHITE);
         int rowY = y + 50;
-        if (data.entries.isEmpty()) {
-            text(g, "No transactions yet. Add your first trade in Buy / Sell.", x + 20, rowY + 20, MUTED);
-            return;
+        int shown = 0;
+        for (int i = 0; i < data.payments.size() && shown < 7; i++) {
+            MarketData.Payment p = data.payments.get(i);
+            int yy = rowY + shown * 42;
+            g.fill(x + 14, yy, x + w - 14, yy + 36, PANEL2);
+            boolean incoming = "RECEIVED".equals(p.direction);
+            text(g, (incoming ? "PAYMENT IN  " : "PAYMENT OUT  ") + p.player, x + 24, yy + 8, WHITE);
+            text(g, (incoming ? "+" : "-") + money(p.amount), x + w - 130, yy + 8, incoming ? GREEN : RED);
+            shown++;
         }
-        for (int i = 0; i < Math.min(7, data.entries.size()); i++) {
+        for (int i = 0; i < data.entries.size() && shown < 7; i++) {
             MarketData.Entry e = data.entries.get(i);
-            int yy = rowY + i * 42;
+            int yy = rowY + shown * 42;
             g.fill(x + 14, yy, x + w - 14, yy + 36, PANEL2);
             text(g, e.action + "  " + e.amount + "x " + e.type, x + 24, yy + 8, WHITE);
             text(g, money(e.total()), x + w - 130, yy + 8, e.action.equals("BUY") ? RED : GREEN);
             text(g, "X", x + w - 38, yy + 8, RED);
+            shown++;
         }
-        text(g, "Select a row's X to undo it.", x + 20, y + h - 28, MUTED);
+        if (shown == 0) text(g, "No transactions yet. Add a trade or receive a payment.", x + 20, rowY + 20, MUTED);
+        text(g, "Payments are automatic. Select a trade row's X to undo it.", x + 20, y + h - 28, MUTED);
     }
 
     private void renderSettings(GuiGraphics g, int x, int y, int w, int h) {
@@ -229,7 +239,9 @@ public class MarketScreen extends Screen {
         text(g, "Discord invite: discord.gg/davids-market", x + 24, y + 88, WHITE);
         text(g, "Data file: config/davidmarket-data.json", x + 24, y + 118, MUTED);
         text(g, "Your data is stored locally on this computer.", x + 24, y + 158, MUTED);
-        text(g, "Payment detection is not connected in this first prototype.", x + 24, y + 188, RED);
+        text(g, "Automatic DonutSMP payment detection is enabled.", x + 24, y + 188, GREEN);
+        text(g, "Recognises: username paid you $amount", x + 24, y + 218, MUTED);
+        text(g, "and: you paid username $amount", x + 24, y + 238, MUTED);
     }
 
     @Override
@@ -271,8 +283,10 @@ public class MarketScreen extends Screen {
             }
         } else if (tab == Tab.HISTORY) {
             int rowY = top + 50;
-            for (int i = 0; i < Math.min(7, data.entries.size()); i++) {
-                int yy = rowY + i * 42;
+            int paymentRows = Math.min(7, data.payments.size());
+            int visibleTradeRows = Math.min(7 - paymentRows, data.entries.size());
+            for (int i = 0; i < visibleTradeRows; i++) {
+                int yy = rowY + (paymentRows + i) * 42;
                 if (mouseX >= cx + cw - 52 && mouseX <= cx + cw - 14 && mouseY >= yy && mouseY <= yy + 36) {
                     data.undo(data.entries.get(i));
                     return true;
