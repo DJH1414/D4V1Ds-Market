@@ -46,8 +46,9 @@ public class MarketScreen extends Screen {
     private int sidebarWidth() { return this.width < 820 ? 54 : 220; }
     private int contentX() { return rootX() + sidebarWidth(); }
     private int contentY() { return rootY() + 76; }
-    private int contentW() { return rootW() - sidebarWidth() - 20; }
-    private int contentH() { return rootH() - 98; }
+    private int contentW() { return Math.max(240, rootW() - sidebarWidth() - 20); }
+    private int tradeLeftWidth(int w) { return Math.min(390, Math.max(220, (w - 10) * 52 / 100)); }
+    private int contentH() { return Math.max(160, rootH() - 126); }
 
     @Override
     protected void init() {
@@ -62,7 +63,7 @@ public class MarketScreen extends Screen {
 
         int w = contentW();
         int gap = 10;
-        int leftW = Math.min(390, Math.max(250, (w - gap) * 48 / 100));
+        int leftW = tradeLeftWidth(w);
         leftW = Math.min(leftW, w - 190);
         int rx = contentX() + leftW + gap;
         int rw = w - leftW - gap;
@@ -72,7 +73,7 @@ public class MarketScreen extends Screen {
         amountBox.setFilter(s -> s.matches("\\d{0,9}"));
         amountBox.setBordered(false);
         amountBox.setTextColor(WHITE);
-        priceBox = new EditBox(this.font, rx + 18, contentY() + 184, fieldW, 24, Component.literal("Unit price"));
+        priceBox = new EditBox(this.font, rx + 18, contentY() + 175, fieldW, 24, Component.literal("Unit price"));
         priceBox.setValue("15000000");
         priceBox.setFilter(s -> s.matches("\\d{0,15}"));
         priceBox.setBordered(false);
@@ -119,6 +120,15 @@ public class MarketScreen extends Screen {
 
     private void rightText(GuiGraphics g, String s, int right, int y, int color) {
         text(g, s, right - this.font.width(s), y, color);
+    }
+
+    private void drawCenteredFit(GuiGraphics g, String value, int centerX, int y, int maxWidth, int color) {
+        float scale = Math.min(1.0f, maxWidth / (float) Math.max(1, this.font.width(value)));
+        g.pose().pushMatrix();
+        g.pose().translate(centerX, y);
+        g.pose().scale(scale, scale);
+        g.drawString(this.font, Component.literal(value), -this.font.width(value) / 2, 0, color, true);
+        g.pose().popMatrix();
     }
 
     private String money(double value) {
@@ -291,7 +301,7 @@ public class MarketScreen extends Screen {
         int py = y + 43;
         int panelH = h - 43;
         int gap = 10;
-        int leftW = Math.min(390, Math.max(250, (w - gap) * 52 / 100));
+        int leftW = tradeLeftWidth(w);
         leftW = Math.min(leftW, w - 190);
         card(g, x, py, leftW, panelH, inside(mx, my, x, py, leftW, panelH));
         int tabW = Math.min(164, (leftW - 36) / 2);
@@ -300,7 +310,7 @@ public class MarketScreen extends Screen {
         label(g, "SELECT SPAWNER TYPE", x + 15, py + 54);
         int gx = x + 15, gy = py + 72, gapX = 8, gapY = 7;
         int cellW = Math.max(42, (leftW - 38) / 3);
-        int cellH = Math.min(66, Math.max(50, (panelH - 102) / 3 - gapY));
+        int cellH = Math.max(34, Math.min(58, (panelH - 112) / 3 - gapY));
         for (int i = 0; i < MarketData.TYPES.length; i++) {
             int bx = gx + (i % 3) * (cellW + gapX);
             int by = gy + (i / 3) * (cellH + gapY);
@@ -309,9 +319,8 @@ public class MarketScreen extends Screen {
             card(g, bx, by, cellW, cellH, selected || hover);
             if (selected) g.fill(bx + 2, by + 2, bx + cellW - 2, by + 4, GREEN);
             itemIcon(g, MarketData.TYPES[i], bx + (cellW - 16) / 2, by + 6);
-            String name = MarketData.TYPES[i];
-            int nameX = bx + (cellW - this.font.width(name)) / 2;
-            text(g, name, nameX, by + cellH - 18, selected ? GREEN : WHITE);
+            String name = MarketData.TYPES[i].equals("Zombified Piglin") ? "Z. Piglin" : MarketData.TYPES[i];
+            drawCenteredFit(g, name, bx + cellW / 2, by + cellH - 16, cellW - 8, selected ? GREEN : WHITE);
         }
 
         int rx = x + leftW + gap;
@@ -321,15 +330,15 @@ public class MarketScreen extends Screen {
         label(g, "Amount and price per spawner", rx + 16, py + 33);
         label(g, "AMOUNT", rx + 18, py + 65);
         inputBackground(g, rx + 16, py + 78, rw - 32, 34);
-        label(g, "PRICE PER SPAWNER", rx + 18, py + 128);
-        inputBackground(g, rx + 16, py + 141, rw - 32, 34);
+        label(g, "PRICE PER SPAWNER", rx + 18, py + 119);
+        inputBackground(g, rx + 16, py + 132, rw - 32, 34);
         double amount = parse(amountBox, 1);
         double unitPrice = parse(priceBox, 15_000_000);
         double total = amount * unitPrice;
-        g.fill(rx + 16, py + 190, rx + rw - 16, py + 191, BORDER);
-        label(g, "ESTIMATED TOTAL", rx + 18, py + 204);
-        text(g, money(total), rx + 18, py + 228, GREEN);
-        int btnY = py + panelH - 49;
+        g.fill(rx + 16, py + 178, rx + rw - 16, py + 179, BORDER);
+        label(g, "ESTIMATED TOTAL", rx + 18, py + 190);
+        text(g, money(total), rx + 18, py + 211, GREEN);
+        int btnY = py + panelH - 45;
         button(g, rx + 16, btnY, Math.max(1, rw - 32), 36, selling ? "SELL SPAWNERS" : "BUY SPAWNERS", true, mx, my, selling ? RED : GREEN);
     }
 
@@ -457,9 +466,9 @@ public class MarketScreen extends Screen {
         int x = contentX(), y = contentY(), w = contentW(), h = contentH();
         if (tab == Tab.TRADE) {
             int py = y + 42, gap = 10;
-            int leftW = Math.min(390, Math.max(250, (w - gap) * 48 / 100));
+            int leftW = tradeLeftWidth(w);
             leftW = Math.min(leftW, w - 190);
-            int gx = x + 15, gy = py + 72, gapX = 8, gapY = 7, cellW = Math.max(42, (leftW - 38) / 3), cellH = Math.min(66, Math.max(50, (h - 43 - 102) / 3 - gapY));
+            int gx = x + 15, gy = py + 72, gapX = 8, gapY = 7, cellW = Math.max(42, (leftW - 38) / 3), cellH = Math.max(34, Math.min(58, (h - 43 - 112) / 3 - gapY));
             for (int i = 0; i < MarketData.TYPES.length; i++) {
                 int bx = gx + (i % 3) * (cellW + gapX);
                 int by = gy + (i / 3) * (cellH + gapY);
@@ -472,7 +481,7 @@ public class MarketScreen extends Screen {
             int tabW = Math.min(164, (leftW - 36) / 2), toggleY = py + 10;
             if (inside(mx, my, x + 12, toggleY, tabW, 32)) { selling = false; return true; }
             if (inside(mx, my, x + 20 + tabW, toggleY, tabW, 32)) { selling = true; return true; }
-            int btnY = py + (h - 43) - 49;
+            int btnY = py + (h - 43) - 45;
             if (inside(mx, my, rx + 16, btnY, Math.max(1, rw - 32), 36)) {
                 int amount = (int) parse(amountBox, 1);
                 double price = parse(priceBox, 15_000_000);
