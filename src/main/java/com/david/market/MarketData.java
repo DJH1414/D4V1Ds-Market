@@ -88,9 +88,6 @@ public final class MarketData {
                 try (Reader reader = Files.newBufferedReader(FILE)) {
                     MarketData loaded = GSON.fromJson(reader, TYPE);
                     if (loaded != null) {
-                        if (loaded.holdings == null) loaded.holdings = new LinkedHashMap<>();
-                        if (loaded.entries == null) loaded.entries = new ArrayList<>();
-                        if (loaded.payments == null) loaded.payments = new ArrayList<>();
                         for (String type : TYPES) loaded.holdings.putIfAbsent(type, new Holding());
                         loaded.rebuildFromLedgers();
                         return loaded;
